@@ -25,7 +25,7 @@ itself never reads.
 
 | Variable | Effect |
 |---|---|
-| `ZOO_TZ=<zone>` | run every test in that timezone |
+| `ZOO_TZ=<zone>` | run every test in that timezone (default UTC) |
 | `ZOO_SHUFFLE=<seed>` | shuffle test order (`random` = new order every run) |
 | `ZOO_VERSION=a\|b` | which version of the code under test is active |
 | `ZOO_INFRA=1` | the infra decoy fails during setup |
@@ -33,10 +33,10 @@ itself never reads.
 
 ## Commands (from the project root)
 
-Run the zoo once (on a non-UTC machine the timezone flake fails unless you set `ZOO_TZ=UTC`):
+Run the zoo once (it runs in UTC unless you set `ZOO_TZ`):
 
 ```bash
-ZOO_TZ=UTC .venv/bin/pytest zoo/tests
+.venv/bin/pytest zoo/tests
 ```
 
 Measure every test under every condition and check it against the manifest
