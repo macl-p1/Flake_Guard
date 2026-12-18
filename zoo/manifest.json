@@ -1,0 +1,95 @@
+{
+  "about": "Ground truth for the flaky-zoo. Read only by zoo/run_baseline.py and tests/test_zoo_manifest.py, never by FlakeGuard's detector.",
+  "fields": {
+    "label": "correct verdict: flaky | stable | broken | regression | infra",
+    "cause": "why it fails: timing | concurrency | order | randomness | clock | timezone | ordering | shared_resource | bug | code_change | infrastructure | none",
+    "kind": "synthetic (fails with exactly probability p) or natural (a real mechanism)",
+    "expected": "non-pass rate range [low, high] per condition; '*' covers every condition not listed. If omitted: stable -> [0, 0], broken -> [1, 1], synthetic -> computed from p",
+    "failure_kind": "optional: 'error' means failures must happen during setup, not in the test body"
+  },
+  "tests": {
+    "zoo/tests/test_sleep_race.py::test_sleep_race_flaky": {
+      "label": "flaky", "cause": "timing", "kind": "natural",
+      "expected": {"default": [0.02, 0.25]}
+    },
+    "zoo/tests/test_sleep_race.py::test_sleep_race_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_thread_race.py::test_thread_race_flaky": {
+      "label": "flaky", "cause": "concurrency", "kind": "natural",
+      "expected": {"default": [0.03, 0.35]}
+    },
+    "zoo/tests/test_thread_race.py::test_thread_race_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_order_dependence.py::test_order_victim_flaky": {
+      "label": "flaky", "cause": "order", "kind": "natural",
+      "expected": {"shuffle": [0.25, 0.75], "*": [0.0, 0.0]}
+    },
+    "zoo/tests/test_order_dependence.py::test_order_polluter": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_order_dependence.py::test_order_victim_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_unseeded_random.py::test_random_ids_unique_flaky": {
+      "label": "flaky", "cause": "randomness", "kind": "natural",
+      "expected": {"default": [0.03, 0.2]}
+    },
+    "zoo/tests/test_unseeded_random.py::test_random_ids_unique_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_synthetic.py::test_synthetic_flaky_1pct": {
+      "label": "flaky", "cause": "randomness", "kind": "synthetic", "p": 0.01
+    },
+    "zoo/tests/test_synthetic.py::test_synthetic_flaky_5pct": {
+      "label": "flaky", "cause": "randomness", "kind": "synthetic", "p": 0.05
+    },
+    "zoo/tests/test_synthetic.py::test_synthetic_flaky_20pct": {
+      "label": "flaky", "cause": "randomness", "kind": "synthetic", "p": 0.2
+    },
+    "zoo/tests/test_synthetic.py::test_synthetic_stable": {
+      "label": "stable", "cause": "none", "kind": "synthetic", "p": 0.0
+    },
+    "zoo/tests/test_time_of_day.py::test_report_timestamp_flaky": {
+      "label": "flaky", "cause": "clock", "kind": "natural",
+      "expected": {"default": [0.01, 0.15]}
+    },
+    "zoo/tests/test_time_of_day.py::test_report_timestamp_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_timezone.py::test_billing_date_flaky": {
+      "label": "flaky", "cause": "timezone", "kind": "natural",
+      "expected": {"tz": [1.0, 1.0], "*": [0.0, 0.0]}
+    },
+    "zoo/tests/test_timezone.py::test_billing_date_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_set_ordering.py::test_csv_header_flaky": {
+      "label": "flaky", "cause": "ordering", "kind": "natural",
+      "expected": {"*": [0.25, 0.75]}
+    },
+    "zoo/tests/test_set_ordering.py::test_csv_header_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_shared_resource.py::test_shared_path_flaky": {
+      "label": "flaky", "cause": "shared_resource", "kind": "natural",
+      "expected": {"parallel": [0.02, 1.0], "*": [0.0, 0.0]}
+    },
+    "zoo/tests/test_shared_resource.py::test_shared_path_stable": {
+      "label": "stable", "cause": "none", "kind": "natural"
+    },
+    "zoo/tests/test_decoys.py::test_decoy_broken": {
+      "label": "broken", "cause": "bug", "kind": "natural"
+    },
+    "zoo/tests/test_decoys.py::test_decoy_regression": {
+      "label": "regression", "cause": "code_change", "kind": "natural",
+      "expected": {"version_b": [1.0, 1.0], "*": [0.0, 0.0]}
+    },
+    "zoo/tests/test_decoys.py::test_decoy_infra": {
+      "label": "infra", "cause": "infrastructure", "kind": "natural",
+      "failure_kind": "error",
+      "expected": {"infra": [1.0, 1.0], "*": [0.0, 0.0]}
+    }
+  }
+}

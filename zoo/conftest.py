@@ -1,12 +1,28 @@
 """Shared setup for the flaky-zoo.
 
-Pytest puts this file's folder (zoo/) on sys.path, which is what makes
-`from _flaky import ...` work inside zoo/tests/.
+Pytest puts each test file's folder (zoo/tests/) on sys.path, which is what
+makes `from _flaky import ...` work inside the zoo tests.
+
+Environment switches the zoo understands:
+  ZOO_TZ=<zone>       run every test in that timezone (e.g. Asia/Kolkata)
+  ZOO_SHUFFLE=<seed>  shuffle test order ('random' = new order every run)
+  ZOO_VERSION=a|b     which version of the code under test is active
+  ZOO_INFRA=1         make the infra decoy fail during setup
 """
 import os
+import random
 import time
 
 import pytest
+
+
+def pytest_collection_modifyitems(config, items):
+    """If ZOO_SHUFFLE is set, run the tests in a shuffled order."""
+    value = os.environ.get("ZOO_SHUFFLE")
+    if not value:
+        return
+    rng = random.Random() if value == "random" else random.Random(value)
+    rng.shuffle(items)
 
 
 @pytest.fixture(autouse=True)
