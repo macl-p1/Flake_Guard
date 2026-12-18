@@ -1,4 +1,4 @@
-"""Helpers for seeded (synthetic) flakiness in the zoo.
+"""Helpers for seeded (synthetic) flakiness in the testbed.
 
 A synthetic flake fails with a known probability p, so we can later check
 that the detector's estimate of the flake rate matches the truth.
@@ -8,7 +8,7 @@ import random
 
 
 def _rng(label: str) -> random.Random:
-    seed = os.environ.get("ZOO_SEED")
+    seed = os.environ.get("TESTBED_SEED")
     if seed is None:
         return random.Random()  # system entropy: different on every call
     return random.Random(f"{seed}:{label}")  # reproducible per (seed, label)

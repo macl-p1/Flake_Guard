@@ -1,19 +1,19 @@
-"""Measure how every zoo test behaves, and check it against manifest.json.
+"""Measure how every testbed test behaves, and check it against manifest.json.
 
 Each run is a fresh `pytest` process (some flakes, like set ordering, only
 change between processes). Results are read from pytest's JUnit XML output.
 
 Conditions:
   default    file order, UTC, code version "a", healthy infra
-  shuffle    random test order every run           (ZOO_SHUFFLE=random)
-  tz         runner in a non-UTC timezone          (ZOO_TZ=Asia/Kolkata)
-  version_b  a "new commit" of the code under test (ZOO_VERSION=b)
-  infra      the environment fails during setup    (ZOO_INFRA=1)
+  shuffle    random test order every run           (TESTBED_SHUFFLE=random)
+  tz         runner in a non-UTC timezone          (TESTBED_TZ=Asia/Kolkata)
+  version_b  a "new commit" of the code under test (TESTBED_VERSION=b)
+  infra      the environment fails during setup    (TESTBED_INFRA=1)
   parallel   4 runs at once on the same machine
 
 Usage (from the project root, with the venv's Python):
-  python zoo/run_baseline.py                          # full baseline, a few minutes
-  python zoo/run_baseline.py --runs 20 --condition-runs 10 --no-write   # quick check
+  python testbed/run_baseline.py                          # full baseline, a few minutes
+  python testbed/run_baseline.py --runs 20 --condition-runs 10 --no-write   # quick check
 
 Exits 0 when every test behaves as the manifest says, 1 otherwise.
 """
@@ -33,24 +33,24 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-ZOO = Path(__file__).resolve().parent
-ROOT = ZOO.parent
-MANIFEST = ZOO / "manifest.json"
-BASELINE = ZOO / "baseline.json"
+TESTBED = Path(__file__).resolve().parent
+ROOT = TESTBED.parent
+MANIFEST = TESTBED / "manifest.json"
+BASELINE = TESTBED / "baseline.json"
 
-BASE_ENV = {"ZOO_TZ": "UTC"}  # pin the timezone unless a condition overrides it
+BASE_ENV = {"TESTBED_TZ": "UTC"}  # pin the timezone unless a condition overrides it
 CONDITIONS: dict[str, dict] = {
     "default": {"env": {}, "parallel": 1},
-    "shuffle": {"env": {"ZOO_SHUFFLE": "random"}, "parallel": 1},
-    "tz": {"env": {"ZOO_TZ": "Asia/Kolkata"}, "parallel": 1},
-    "version_b": {"env": {"ZOO_VERSION": "b"}, "parallel": 1},
-    "infra": {"env": {"ZOO_INFRA": "1"}, "parallel": 1},
+    "shuffle": {"env": {"TESTBED_SHUFFLE": "random"}, "parallel": 1},
+    "tz": {"env": {"TESTBED_TZ": "Asia/Kolkata"}, "parallel": 1},
+    "version_b": {"env": {"TESTBED_VERSION": "b"}, "parallel": 1},
+    "infra": {"env": {"TESTBED_INFRA": "1"}, "parallel": 1},
     "parallel": {"env": {}, "parallel": 4},
 }
 
 
 def run_env(condition: str) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items() if not k.startswith("ZOO_")}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("TESTBED_")}
     env.pop("PYTHONHASHSEED", None)  # keep hash order random per process
     env.update(BASE_ENV)
     env.update(CONDITIONS[condition]["env"])
@@ -58,9 +58,9 @@ def run_env(condition: str) -> dict[str, str]:
 
 
 def run_once(condition: str, xml_path: Path) -> dict[str, str]:
-    """Run the zoo once; return {nodeid: passed|failed|error|skipped}."""
+    """Run the testbed once; return {nodeid: passed|failed|error|skipped}."""
     cmd = [
-        sys.executable, "-m", "pytest", "zoo/tests",
+        sys.executable, "-m", "pytest", "testbed/tests",
         "-q", "--tb=no", "-p", "no:cacheprovider", f"--junitxml={xml_path}",
     ]
     subprocess.run(cmd, cwd=ROOT, env=run_env(condition),
@@ -112,14 +112,14 @@ def main() -> int:
     parser.add_argument("--condition-runs", type=int, default=50,
                         help="runs for every other condition")
     parser.add_argument("--no-write", action="store_true",
-                        help="do not overwrite zoo/baseline.json")
+                        help="do not overwrite testbed/baseline.json")
     args = parser.parse_args()
 
     tests = json.loads(MANIFEST.read_text())["tests"]
     results: dict[str, dict] = {}
     problems: list[str] = []
 
-    with tempfile.TemporaryDirectory(prefix="flakeguard-zoo-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="flakeguard-testbed-") as tmp:
         for condition in CONDITIONS:
             runs = args.runs if condition == "default" else args.condition_runs
             print(f"[{condition}] {runs} runs...", flush=True)
@@ -176,7 +176,7 @@ def main() -> int:
         for p in problems:
             print("  " + p)
         return 1
-    print("\nAll zoo tests behave as the manifest says.")
+    print("\nAll testbed tests behave as the manifest says.")
     return 0
 
 

@@ -14,4 +14,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]  # lets zoo tests import helpers as `zoo._flaky`
+pythonpath = ["."]  # lets testbed tests import helpers as `testbed._flaky`

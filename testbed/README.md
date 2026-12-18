@@ -1,4 +1,4 @@
-# The flaky-zoo
+# The testbed
 
 A collection of tests where we know the right answer. FlakeGuard's detector
 is measured against it in every later phase.
@@ -19,35 +19,35 @@ itself never reads.
 | `test_timezone.py` | local-timezone date conversion | non-UTC runner (100%) |
 | `test_set_ordering.py` | set iteration order | always (~50%, new process each run) |
 | `test_shared_resource.py` | fixed temp file path | parallel runs (~45%) |
-| `test_decoys.py` | broken / regression / infra | always / `ZOO_VERSION=b` / `ZOO_INFRA=1` |
+| `test_decoys.py` | broken / regression / infra | always / `TESTBED_VERSION=b` / `TESTBED_INFRA=1` |
 
 ## Switches
 
 | Variable | Effect |
 |---|---|
-| `ZOO_TZ=<zone>` | run every test in that timezone (default UTC) |
-| `ZOO_SHUFFLE=<seed>` | shuffle test order (`random` = new order every run) |
-| `ZOO_VERSION=a\|b` | which version of the code under test is active |
-| `ZOO_INFRA=1` | the infra decoy fails during setup |
-| `ZOO_SEED=<seed>` | make synthetic flakes reproducible |
+| `TESTBED_TZ=<zone>` | run every test in that timezone (default UTC) |
+| `TESTBED_SHUFFLE=<seed>` | shuffle test order (`random` = new order every run) |
+| `TESTBED_VERSION=a\|b` | which version of the code under test is active |
+| `TESTBED_INFRA=1` | the infra decoy fails during setup |
+| `TESTBED_SEED=<seed>` | make synthetic flakes reproducible |
 
 ## Commands (from the project root)
 
-Run the zoo once (it runs in UTC unless you set `ZOO_TZ`):
+Run the testbed once (it runs in UTC unless you set `TESTBED_TZ`):
 
 ```bash
-.venv/bin/pytest zoo/tests
+.venv/bin/pytest testbed/tests
 ```
 
 Measure every test under every condition and check it against the manifest
 (~5 minutes, rewrites `baseline.json`):
 
 ```bash
-.venv/bin/python zoo/run_baseline.py
+.venv/bin/python testbed/run_baseline.py
 ```
 
 Quick check without overwriting the stored baseline:
 
 ```bash
-.venv/bin/python zoo/run_baseline.py --runs 20 --condition-runs 10 --no-write
+.venv/bin/python testbed/run_baseline.py --runs 20 --condition-runs 10 --no-write
 ```

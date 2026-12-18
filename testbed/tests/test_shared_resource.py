@@ -12,7 +12,7 @@ import time
 import uuid
 from pathlib import Path
 
-SHARED_PATH = Path(tempfile.gettempdir()) / "flakeguard-zoo-shared.txt"
+SHARED_PATH = Path(tempfile.gettempdir()) / "flakeguard-testbed-shared.txt"
 
 
 def write_then_read(path: Path, content: str) -> str:

@@ -4,7 +4,7 @@ These use the _flaky helper, so their true flake rate is exactly p.
 They are the calibration set: in Phase 1 the detector's estimated rate
 for each of these should land close to p.
 """
-from zoo._flaky import fail_with_probability
+from testbed._flaky import fail_with_probability
 
 
 def test_synthetic_flaky_1pct():

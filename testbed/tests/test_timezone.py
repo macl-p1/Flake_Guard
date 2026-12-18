@@ -3,7 +3,7 @@
 An order placed at 23:30 UTC on 1 Jan 2026 should be billed on 1 Jan.
 The flaky version converts the timestamp using the machine's local
 timezone, so it passes on UTC runners and fails on runners east of UTC
-(for example ZOO_TZ=Asia/Kolkata, where it is already 2 Jan).
+(for example TESTBED_TZ=Asia/Kolkata, where it is already 2 Jan).
 The stable twin always converts in UTC.
 """
 from datetime import date, datetime, timezone
